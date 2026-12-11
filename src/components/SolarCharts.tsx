@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import InfoTip from './InfoTip';
-import { useTime } from '@/context/TimeContext';
+import { useTime } from '@/context/useTime';
 import type { XrayFluxPoint, SolarWindData } from '@/data/solarData';
 import {
   AreaChart,

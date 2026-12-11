@@ -1,36 +1,25 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { useState, useEffect, ReactNode } from 'react';
+import { TimeContext } from './timeContext';
+import type { TimeMode } from './timeContext';
 
-export type TimeMode = 'local' | 'utc';
-
-interface TimeContextValue {
-  mode: TimeMode;
-  toggle: () => void;
-  /** Format an ISO string with optional Intl options, respecting current mode */
-  fmt: (iso: string, opts?: Intl.DateTimeFormatOptions) => string;
-  /** Format a millisecond timestamp, respecting current mode */
-  fmtMs: (ms: number, opts?: Intl.DateTimeFormatOptions) => string;
-  /** " UTC" when in UTC mode, "" in local mode — append to formatted strings */
-  suffix: string;
-}
-
-const TimeContext = createContext<TimeContextValue>({
-  mode: 'local',
-  toggle: () => {},
-  fmt: (iso, opts) => new Date(iso).toLocaleString(undefined, opts),
-  fmtMs: (ms, opts) => new Date(ms).toLocaleString(undefined, opts),
-  suffix: '',
-});
+const NOW_TICK_MS = 60_000;
 
 export function TimeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<TimeMode>(() => {
     try { return (localStorage.getItem('helios-time-mode') as TimeMode) ?? 'local'; }
     catch { return 'local'; }
   });
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), NOW_TICK_MS);
+    return () => clearInterval(id);
+  }, []);
 
   const toggle = () => {
     const next: TimeMode = mode === 'local' ? 'utc' : 'local';
     setMode(next);
-    try { localStorage.setItem('helios-time-mode', next); } catch {}
+    try { localStorage.setItem('helios-time-mode', next); } catch { /* localStorage unavailable */ }
   };
 
   const tz = mode === 'utc' ? 'UTC' : undefined;
@@ -43,10 +32,8 @@ export function TimeProvider({ children }: { children: ReactNode }) {
     new Date(ms).toLocaleString(undefined, { timeZone: tz, ...opts });
 
   return (
-    <TimeContext.Provider value={{ mode, toggle, fmt, fmtMs, suffix }}>
+    <TimeContext.Provider value={{ mode, toggle, fmt, fmtMs, suffix, now }}>
       {children}
     </TimeContext.Provider>
   );
 }
-
-export const useTime = () => useContext(TimeContext);

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useTime } from '@/context/TimeContext';
+import { useTime } from '@/context/useTime';
 import { AlertTriangle, Wind, ThermometerSun, RefreshCw, Zap, Sun, Activity } from 'lucide-react';
 import { fetchSolarData, SolarData } from '@/data/solarData';
 import StormStatus from './components/StormStatus';
