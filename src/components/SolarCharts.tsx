@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import InfoTip from './InfoTip';
 import { useTime } from '@/context/TimeContext';
-import type { TimeMode } from '@/context/TimeContext';
 import type { XrayFluxPoint, SolarWindData } from '@/data/solarData';
 import {
   AreaChart,
@@ -13,6 +12,7 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from 'recharts';
+import type { ValueType, NameType } from 'recharts/types/component/DefaultTooltipContent';
 
 type TimeRange = '24h' | '72h' | '1w';
 
@@ -31,6 +31,18 @@ const BUCKET_MS: Record<TimeRange, number> = {
 
 // ChartTooltip is built inside the component via useMemo to close over timeMode
 // without fighting Recharts' content-prop type system.
+
+interface ChartTooltipPayloadItem {
+  color?: string;
+  name?: NameType;
+  value?: ValueType;
+}
+
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: readonly ChartTooltipPayloadItem[];
+  label?: number | string;
+}
 
 function filterByRange<T>(data: T[], rangeMs: number, getTime: (d: T) => string): T[] {
   const cutoff = Date.now() - rangeMs;
@@ -93,8 +105,7 @@ export default function SolarCharts({ kpIndex, xrayFlux, solarWind }: Props) {
   );
 
   // Memoized tooltip that closes over timeMode — avoids Recharts content-prop type fights
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const tooltipContent = useMemo(() => function TooltipContent({ active, payload, label }: any) {
+  const tooltipContent = useMemo(() => function TooltipContent({ active, payload, label }: ChartTooltipProps) {
     if (!active || !payload?.length) return null;
     const tz = timeMode === 'utc' ? 'UTC' : undefined;
     const sfx = timeMode === 'utc' ? ' UTC' : '';
@@ -102,9 +113,9 @@ export default function SolarCharts({ kpIndex, xrayFlux, solarWind }: Props) {
     return (
       <div className="rounded-lg border border-gray-700/60 bg-gray-950/95 px-3 py-2 text-xs shadow-xl backdrop-blur-sm">
         {timeStr && <p className="mb-1 font-semibold text-gray-300">{timeStr}</p>}
-        {payload.map((p: any, i: number) => (
+        {payload.map((p, i) => (
           <p key={i} style={{ color: p.color || '#fff' }}>
-            {p.name}: {p.value?.toFixed?.(2) ?? p.value}
+            {p.name}: {typeof p.value === 'number' ? p.value.toFixed(2) : p.value}
           </p>
         ))}
       </div>
