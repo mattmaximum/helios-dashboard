@@ -4,7 +4,7 @@ import {
   Tooltip, ReferenceLine, ResponsiveContainer,
 } from 'recharts';
 import InfoTip from './InfoTip';
-import { useTime } from '@/context/TimeContext';
+import { useTime } from '@/context/useTime';
 import type { SolarCyclePoint } from '@/data/solarData';
 
 // Officially announced by NOAA/ISES: Cycle 25 began December 2019
@@ -15,8 +15,7 @@ interface Props {
 }
 
 export default function SolarCycleChart({ solarCycle }: Props) {
-  const { mode: timeMode } = useTime();
-  const now = Date.now();
+  const { mode: timeMode, now } = useTime();
 
   const tickFormatter = (ms: number) => {
     const d = new Date(ms);

@@ -485,30 +485,6 @@ function deriveStormOnsets(kpReadings: KpReading[], since: number): SolarEvent[]
   return events;
 }
 
-function alertsToEvents(alerts: SpaceWeatherAlert[], since: number): SolarEvent[] {
-  return alerts
-    .filter((a) => {
-      const t = new Date(a.issueTime).getTime();
-      return !isNaN(t) && t >= since;
-    })
-    .map((a, i) => {
-      const severity: EventSeverity =
-        a.gScale === 'G4' || a.gScale === 'G5' ? 'extreme'
-        : a.gScale === 'G3' ? 'severe'
-        : a.gScale === 'G2' ? 'moderate'
-        : 'minor';
-      return {
-        id: `cme-${a.issueTime}-${i}`,
-        time: new Date(a.issueTime).toISOString(),
-        type: 'cme' as const,
-        title: a.gScale ? `${a.gScale} Storm Watch` : 'Space Weather Advisory',
-        detail: a.summary,
-        severity,
-        badge: a.gScale ?? 'Watch',
-      };
-    });
-}
-
 function getMockSolarEvents(): SolarEvent[] {
   const now = Date.now();
   return [
@@ -762,7 +738,7 @@ export async function fetchSolarData(): Promise<SolarData> {
 
   // Space weather alerts — merge alerts.json + 3-day forecast + discussion
   let spaceWeatherAlerts: SpaceWeatherAlert[];
-  let alertsFeedStale = false;
+  let alertsFeedStale: boolean;
   if (alertsResult.status === 'fulfilled') {
     spaceWeatherAlerts = parseAlerts(alertsResult.value);
     // alerts.json is sometimes weeks stale; flag it so the UI can warn the user

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SolarEvent, EventSeverity } from '@/data/solarData';
 import InfoTip from './InfoTip';
-import { useTime } from '@/context/TimeContext';
+import { useTime } from '@/context/useTime';
 
 type TimeRange = '24h' | '72h' | '1w';
 
@@ -30,8 +30,8 @@ const TYPE_LABEL: Record<SolarEvent['type'], string> = {
   cme:   'Watch',
 };
 
-function relativeTime(iso: string): string {
-  const diffMs = Date.now() - new Date(iso).getTime();
+function relativeTime(iso: string, now: number): string {
+  const diffMs = now - new Date(iso).getTime();
   const mins = Math.floor(diffMs / 60_000);
   if (mins < 5)  return 'just now';
   if (mins < 60) return `${mins}m ago`;
@@ -47,12 +47,12 @@ interface Props {
 
 export default function SolarEventLog({ events }: Props) {
   const [range, setRange] = useState<TimeRange>('72h');
-  const { fmt, suffix } = useTime();
+  const { fmt, suffix, now } = useTime();
 
   const absTime = (iso: string) =>
     fmt(iso, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + suffix;
 
-  const cutoff = Date.now() - RANGE_MS[range];
+  const cutoff = now - RANGE_MS[range];
   const visible = events.filter((e) => new Date(e.time).getTime() >= cutoff);
 
   return (
@@ -129,7 +129,7 @@ export default function SolarEventLog({ events }: Props) {
 
                 {/* Time */}
                 <div className="shrink-0 text-right">
-                  <p className="text-[10px] text-gray-500 whitespace-nowrap">{relativeTime(event.time)}</p>
+                  <p className="text-[10px] text-gray-500 whitespace-nowrap">{relativeTime(event.time, now)}</p>
                   <p className="text-[9px] text-gray-700 whitespace-nowrap">{absTime(event.time)}</p>
                 </div>
               </div>

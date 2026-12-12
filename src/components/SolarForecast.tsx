@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import InfoTip from './InfoTip';
-import { useTime } from '@/context/TimeContext';
+import { useTime } from '@/context/useTime';
 import { KpForecastPoint, SpaceWeatherAlert } from '@/data/solarData';
 
 // Same palette as KpGauge
@@ -48,8 +48,7 @@ interface Props {
 }
 
 export default function SolarForecast({ kpForecast, spaceWeatherAlerts, alertsFeedStale }: Props) {
-  const now = Date.now();
-  const { fmt, suffix } = useTime();
+  const { fmt, suffix, now } = useTime();
   const [tip, setTip] = useState<TipState | null>(null);
 
   // Window: last 6 hours → next 72 hours
